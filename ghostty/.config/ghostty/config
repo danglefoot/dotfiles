@@ -25,6 +25,10 @@ theme = light:GitHub Light High Contrast,dark:GitHub Dark Dimmed
 # Enforce a minimum contrast ratio between text and background (1.0 = off)
 minimum-contrast = 1.2
 
+# Both GitHub themes ship blue-on-blue cursor-color/cursor-text, which makes the
+# character under a block cursor (vi normal mode) unreadable. Invert instead.
+cursor-invert-fg-bg = true
+
 # Window Configuration
 window-padding-balance = true
 window-padding-x = 4
