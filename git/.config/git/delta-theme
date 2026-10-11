@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# delta (git pager) with its light/dark palette following the tmux/system
+# appearance. delta's own auto-detection queries the terminal background, which
+# tmux blocks, so reuse the signal the status-bar watcher already maintains
+# (@github-theme-mode); outside tmux ask github-theme.sh, which handles macOS
+# (System Events) and Linux (persisted mode file). Same approach as bat.fish.
+#
+# Picks the matching [delta "light-mode"] / [delta "dark-mode"] feature from
+# ~/.gitconfig. Any arguments (e.g. --color-only from interactive.diffFilter)
+# are passed straight through.
+mode=$(tmux show-option -gqv @github-theme-mode 2>/dev/null)
+if [[ -z "$mode" ]]; then
+  mode=$("$HOME/.config/tmux/github-theme.sh" mode 2>/dev/null || echo dark)
+fi
+exec delta --features "${mode}-mode" "$@"

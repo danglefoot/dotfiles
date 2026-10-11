@@ -41,6 +41,8 @@ brew "fnm"
 brew "fzf"
 # GitHub command-line tool
 brew "gh"
+# Syntax-highlighting pager for git and diff output
+brew "git-delta"
 # Kubernetes package manager
 brew "helm"
 # Tools and libraries to manipulate images in many formats

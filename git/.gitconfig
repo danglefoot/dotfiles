@@ -3,3 +3,21 @@
 	name = Colin Sowerbutts
 [core]
 	autocrlf = input
+	# delta via a wrapper that picks the light/dark feature below to match the
+	# current tmux/system appearance (see ~/.config/git/delta-theme).
+	pager = ~/.config/git/delta-theme
+[interactive]
+	diffFilter = ~/.config/git/delta-theme --color-only
+[delta]
+	navigate = true    # n / N jump between diff sections
+	side-by-side = true
+[delta "light-mode"]
+	light = true
+	syntax-theme = GitHub
+[delta "dark-mode"]
+	dark = true
+	syntax-theme = Visual Studio Dark+
+[merge]
+	conflictstyle = zdiff3
+[diff]
+	colorMoved = default
