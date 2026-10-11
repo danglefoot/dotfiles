@@ -1,0 +1,19 @@
+# ============================================================================
+# Ghostty - Claude reading profile
+# Layered on top of `config` via: open -na Ghostty --args --config-file=...
+# Only overrides font/spacing; theme, keybinds etc come from main config
+# ============================================================================
+
+# Reading-friendly mono font
+font-family = Atkinson Hyperlegible Mono
+font-size = 15
+
+# Extra line spacing for long-form reading
+adjust-cell-height = 20%
+
+# More breathing room around text
+window-padding-x = 12
+window-padding-y = 8
+
+# Separate instance - don't restore/save main window state
+window-save-state = never
