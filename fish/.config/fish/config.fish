@@ -4,7 +4,26 @@ end
 
 starship init fish | source
 zoxide init fish | source
+
+# fzf: fd feeds it (respects .gitignore, faster than find) for bare `fzf` and
+# for Alt-C (cd into a directory, with an eza tree preview).
+set -gx FZF_DEFAULT_COMMAND "fd --hidden --strip-cwd-prefix --exclude .git"
+set -gx FZF_ALT_C_COMMAND "fd --type=d --hidden --strip-cwd-prefix --exclude .git"
+set -gx FZF_ALT_C_OPTS "--preview 'eza --tree --color=always {} | head -200'"
 fzf --fish | source
+
+# fzf.fish (fisher plugin) adds git-aware pickers with previews:
+#   Ctrl-T      files/dirs below cwd (bat/eza preview; replaces fzf's Ctrl-T)
+#   Ctrl-R      history (replaces fzf's Ctrl-R)
+#   Ctrl-Alt-L  git log     -> inserts the chosen commit hash(es)
+#   Ctrl-Alt-S  git status  -> inserts the chosen path(s)
+#   Ctrl-Alt-P  processes, Ctrl-V shell variables
+# Pinned to v10.3: v11+ needs fish 4's named-key bindings. Re-run its binding
+# setup after `fzf --fish` so it wins for Ctrl-T/Ctrl-R; fzf's Alt-C is kept.
+set -g fzf_fd_opts --hidden --exclude=.git
+if functions -q fzf_configure_bindings
+    fzf_configure_bindings --directory=\ct --history=\cr
+end
 
 # Syntax-highlighting colors. Use *named* ANSI colors (not hardcoded hex) so
 # they resolve through Ghostty's active palette and stay readable on both the
