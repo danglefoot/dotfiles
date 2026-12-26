@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
 # Phase 2: user-local installs (NO sudo) -> ~/.local/bin
-#   starship, sesh, k9s, helm, flux, kubeseal, talosctl, dotnet SDK, tldr
+#   starship, sesh, k9s, helm, flux, kubeseal, talosctl, rex, dotnet SDK, tldr
 # Idempotent: safe to re-run.
 # ============================================================================
 set -uo pipefail
@@ -91,6 +91,18 @@ log "sesh (tmux session manager)"
 gh_bin "joshmedeski/sesh" "sesh_Linux_x86_64\.tar\.gz$" "sesh"
 
 # ---------------------------------------------------------------------------
+log "Rex (terminal server; the Mac app connects over ssh://)"
+# ---------------------------------------------------------------------------
+# --user puts rex + rex-open in ~/.local/bin (sha256-checked by the installer)
+# and runs `rex server install`: a socket-activated systemd user service on a
+# Unix socket, no network port. A re-run updates the binary; a server that is
+# already running keeps its old version, and its sessions, until it restarts.
+if curl -fsSL https://pkgs.superlogical.com/rex/install.sh -o "$tmp/rex-install.sh" \
+   && sh "$tmp/rex-install.sh" --user >/dev/null 2>&1; then
+  ok "rex -> $BIN/rex"
+else fail "rex"; fi
+
+# ---------------------------------------------------------------------------
 log ".NET SDK"
 # ---------------------------------------------------------------------------
 if curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$tmp/dotnet-install.sh" \
@@ -107,7 +119,7 @@ pip install --user --break-system-packages -q tldr >/dev/null 2>&1 && ok "tldr" 
 # ---------------------------------------------------------------------------
 log "Verification"
 # ---------------------------------------------------------------------------
-for c in starship helm talosctl k9s flux kubeseal talhelper sops age sesh dotnet tldr; do
+for c in starship helm talosctl k9s flux kubeseal talhelper sops age sesh rex dotnet tldr; do
   printf '  %-10s ' "$c"
   if command -v "$c" >/dev/null 2>&1; then
     "$c" --version 2>/dev/null | head -1 || echo "(installed)"

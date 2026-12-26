@@ -6,6 +6,7 @@
 #   - neovim 0.11+ from official tarball (Debian ships 0.10.4, too old)
 #   - bat/fd shims (Debian names them batcat/fdfind)
 #   - register fish as a valid login shell
+#   - lingering, so user services (the Rex server) outlive logout
 # Idempotent: safe to re-run.
 # ============================================================================
 set -euo pipefail
@@ -121,6 +122,13 @@ sudo mkdir -p /opt/nvim
 sudo tar -xzf "$tmp/nvim.tar.gz" -C /opt/nvim --strip-components=1
 sudo ln -sf /opt/nvim/bin/nvim /usr/local/bin/nvim
 rm -rf "$tmp"
+
+# ---------------------------------------------------------------------------
+log "Enabling lingering for $USER (user services outlive logout)"
+# ---------------------------------------------------------------------------
+# The Rex server (phase 2) is a systemd user service; without lingering it and
+# every session in it stop at logout. Needs root, so it lives in this phase.
+sudo loginctl enable-linger "$USER"
 
 # ---------------------------------------------------------------------------
 log "Creating bat/fd shims (Debian installs them as batcat/fdfind)"
