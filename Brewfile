@@ -1,22 +1,16 @@
 # ============================================================================
-# Homebrew Bundle - Package Backup
+# Homebrew Bundle
 # ============================================================================
-# Auto-generated with: brew bundle dump --file=~/.dotfiles/Brewfile --force --describe
-# Install on new machine: brew bundle --file=~/.dotfiles/Brewfile
-# Update this file: brew bundle dump --file=~/.dotfiles/Brewfile --force --describe
+# Regenerate: brew bundle dump --file=~/.dotfiles/Brewfile --force
+#   NOTE: Homebrew 7 will not dump formulae from untrusted third-party taps.
+#   The "Restored by hand" block below is NOT produced by dump: re-add it
+#   after regenerating (or `brew trust` the taps first).
+# Install:    brew bundle --file=~/.dotfiles/Brewfile   (see bootstrap.sh)
 # ============================================================================
 
-tap "dart-lang/dart"
-tap "derailed/k9s"
 tap "fluxcd/tap"
-tap "jesseduffield/lazygit"
-tap "joshmedeski/sesh"
-tap "powershell/tap"
-tap "pulumi/tap"
-tap "sass/sass"
-tap "zkondor/dist"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.12"
+# Simple, modern, secure file encryption
+brew "age"
 # Microsoft Azure CLI 2.0
 brew "azure-cli"
 # Clone of cat(1) with syntax highlighting and Git integration
@@ -31,12 +25,14 @@ brew "fastfetch"
 brew "fd"
 # OpenType text shaping engine
 brew "harfbuzz"
-# Play, record, convert, and stream audio and video
+# Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
 # User-friendly command-line shell for UNIX-like operating systems
 brew "fish"
 # Fast and simple Node.js version manager
 brew "fnm"
+# Command-line outline and bitmap font editor/converter
+brew "fontforge"
 # Command-line fuzzy finder written in Go
 brew "fzf"
 # GitHub command-line tool
@@ -45,7 +41,7 @@ brew "gh"
 brew "git-delta"
 # Kubernetes package manager
 brew "helm"
-# Tools and libraries to manipulate images in many formats
+# Tools and libraries to manipulate images in select formats
 brew "imagemagick"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
@@ -63,12 +59,22 @@ brew "linkerd"
 brew "luacheck"
 # Text-based web browser
 brew "lynx"
+# Mac App Store command-line interface
+brew "mas"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.12"
 # Intercept, modify, replay, save HTTP/S traffic
 brew "mitmproxy"
+# NCurses Disk Usage
+brew "ncdu"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # Port scanning utility for large networks
 brew "nmap"
+# Send push notifications to your phone or desktop via PUT/POST
+brew "ntfy"
+# Modern shell for the GitHub era
+brew "nushell"
 # Development kit for the Java programming language
 brew "openjdk@11"
 # Generate clients, server & docs from an OpenAPI spec (v2, v3)
@@ -85,55 +91,104 @@ brew "python@3.10"
 brew "python@3.11"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
+# Smart session manager for the terminal
+brew "sesh"
 # 7-Zip is a file archiver with a high compression ratio
 brew "sevenzip"
+# Editor of encrypted files
+brew "sops"
 # Organize software neatly under a single directory tree (e.g. /usr/local)
 brew "stow"
 # Generate clients, server stubs, and docs from an OpenAPI spec
 brew "swagger-codegen"
+# Configuration helper for talos clusters
+brew "talhelper"
+# Send macOS User Notifications from the command-line
+brew "terminal-notifier"
 # Simplified and community-driven man pages
 brew "tldr"
 # Terminal multiplexer
 brew "tmux"
 # Internet file retriever
 brew "wget"
+# CLI for Git worktree management, designed for parallel AI agent workflows
+brew "worktrunk"
 # Blazing fast terminal file manager written in Rust, based on async I/O
 brew "yazi"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
 # Next-generation plugin manager for zsh
 brew "zplug"
+# ---- Restored by hand (installed here from third-party taps; dump skips them)
+# Now in homebrew-core, so no tap needed:
 # Kubernetes CLI To Manage Your Clusters In Style!
-brew "derailed/k9s/k9s"
-# Flux CLI
+brew "k9s"
+# CLI for out-of-band management of Kubernetes nodes created by Talos
+brew "talosctl"
+# Flux CD CLI (core "flux" is a different tool: InfluxData's query language)
 brew "fluxcd/tap/flux"
-# Smart terminal session manager
-brew "joshmedeski/sesh/sesh"
-# Formula to install PowerShell
-brew "powershell/tap/powershell", link: false
-# Pulumi - Modern Infrastructure as Code. Any cloud, any language 
-brew "pulumi/tap/pulumi"
-# Stylesheet Preprocessor
-brew "sass/sass/sass"
+# Installed on this Mac but stale since Dec 2024; uncomment if still wanted:
+# brew "pulumi"
+# brew "dart-sdk"
+# brew "dart-sass"
 # Virtual Audio Driver
 cask "blackhole-2ch"
+# Monospaced low-vision reading font with distinct letters and numerals
+cask "font-atkinson-hyperlegible-mono"
+# Icon-only font providing Nerd Fonts symbols for terminal fallback
 cask "font-symbols-only-nerd-font"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
-# Terminal emulator as alternative to Apple's Terminal app
-cask "iterm2"
 # Command-line shell and scripting language
 cask "powershell"
-# Quick Look generator for Markdown files
-cask "qlmarkdown"
-# Move and resize windows using keyboard shortcuts or snap areas
-cask "rectangle"
-# Free and open-source OpenVPN client
-cask "tunnelblick"
 # Tool to invert scroll direction for physical scroll wheels
 cask "unnaturalscrollwheels"
-# A tool to toggle Macbook's infamous notch in one click with automation support
-cask "znotch"
+# ---- Adopted from hand-installed apps (see MANUAL_APPS.md)
+cask "alfred"
+cask "android-studio"
+cask "bruno"
+cask "claude"
+cask "dash"
+cask "docker-desktop"
+cask "dotnet-sdk@10"
+cask "dotnet-sdk@8"
+cask "etcher"
+cask "firefox"
+cask "ghostty"
+cask "google-chrome"
+cask "google-drive"
+cask "handbrake-app"
+cask "iina"
+cask "karabiner-elements"
+cask "kdiff3"
+cask "markedit"
+cask "microsoft-edge"
+cask "microsoft-teams"
+cask "moonlight"
+cask "nordvpn"
+cask "obsidian"
+cask "plex"
+cask "rectangle-pro"
+cask "rider"
+cask "sonos"
+cask "steam"
+cask "tailscale-app"
+cask "tg-pro"
+cask "tidal"
+cask "transmission"
+cask "usenapp"
+cask "visual-studio-code"
+cask "vlc"
+cask "wispr-flow"
+mas "Bitwarden", id: 1352778147
+mas "keymapp", id: 6472865291
+mas "Kindle", id: 302584613
+mas "Telegram", id: 747648890
+mas "Todoist", id: 585829637
+mas "WhatsApp", id: 310633997
+mas "Windows App", id: 1295203466
+mas "WireGuard", id: 1451685025
+mas "Xcode", id: 497799835
 vscode "angular.ng-template"
 vscode "anthropic.claude-code"
 vscode "asvetliakov.vscode-neovim"
@@ -143,8 +198,6 @@ vscode "enkia.tokyo-night"
 vscode "esbenp.prettier-vscode"
 vscode "formulahendry.auto-close-tag"
 vscode "github.codespaces"
-vscode "github.copilot"
-vscode "github.copilot-chat"
 vscode "github.remotehub"
 vscode "johnpapa.vscode-peacock"
 vscode "ms-azuretools.vscode-containers"
