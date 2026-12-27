@@ -1,0 +1,6 @@
+# Helper files that live beside the package but are not meant for $HOME.
+# (A local ignore file replaces stow's built-in ignore list.)
+\.DS_Store
+\.stow-local-ignore
+^/patch-claude-syntax\.sh
+^/syntax-theme-feature-request\.md
