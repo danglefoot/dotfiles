@@ -38,7 +38,7 @@ if [ "$OS" == "macos" ] || [ "$OS" == "linux" ]; then
         echo "  ⏭️  Skipping Homebrew packages"
     elif [ -f "$DOTFILES_DIR/Brewfile" ]; then
         echo "  📦 Installing packages from Brewfile..."
-        brew bundle --file="$DOTFILES_DIR/Brewfile" --no-lock
+        brew bundle --file="$DOTFILES_DIR/Brewfile"
         echo "  ✓ Homebrew packages installed"
     else
         echo "  ⚠️  Brewfile not found at $DOTFILES_DIR/Brewfile"
@@ -238,6 +238,14 @@ else
             chmod 700 "$HOME/.ssh"
             stow --no-folding -R ssh
             echo "  ✓ ssh configuration stowed"
+        fi
+
+        # Stow bin (--no-folding: ~/.local/bin also holds tool-installed
+        # binaries that must stay outside the repo)
+        if [ -d "bin" ]; then
+            mkdir -p "$HOME/.local/bin"
+            stow --no-folding -R bin
+            echo "  ✓ bin scripts stowed"
         fi
 
         # Stow Claude Code (--no-folding: ~/.claude also holds runtime data
