@@ -2,3 +2,4 @@
 .DS_Store
 tmux/.config/tmux/plugins/
 fish/.config/fish/fish_variables
+karabiner/.config/karabiner/automatic_backups/
