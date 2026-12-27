@@ -1,12 +1,16 @@
 # ============================================================================
-# Ghostty - Claude reading profile
+# Ghostty - reading profile (Atkinson Hyperlegible Mono, larger, more line spacing)
 # Layered on top of `config` via: open -na Ghostty --args --config-file=...
-# Only overrides font/spacing; theme, keybinds etc come from main config
+# Only overrides font/spacing; theme, keybinds etc come from main config.
+# Compare against `big` (Berkeley Mono, same size/spacing) side by side.
 # ============================================================================
 
-# Reading-friendly mono font
+# Reading-friendly mono font. font-family is a repeatable list option, so an
+# empty value first resets the list inherited from `config` (Berkeley Mono);
+# otherwise Atkinson is only appended as a fallback and never used.
+font-family =
 font-family = Atkinson Hyperlegible Mono
-font-size = 15
+font-size = 14
 
 # Extra line spacing for long-form reading
 adjust-cell-height = 20%

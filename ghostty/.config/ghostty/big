@@ -1,0 +1,18 @@
+# ============================================================================
+# Ghostty - big profile (Berkeley Mono, larger, more line spacing)
+# Layered on top of `config` via: open -na Ghostty --args --config-file=...
+# Font family inherited from main config; only size/spacing overridden.
+# Compare against `reading` (Atkinson Hyperlegible Mono) side by side.
+# ============================================================================
+
+font-size = 14
+
+# Extra line spacing for long-form reading
+adjust-cell-height = 20%
+
+# More breathing room around text
+window-padding-x = 12
+window-padding-y = 8
+
+# Separate instance - don't restore/save main window state
+window-save-state = never
