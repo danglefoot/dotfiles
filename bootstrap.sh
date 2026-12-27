@@ -140,14 +140,16 @@ link_dotfiles() {
     chmod 700 "$HOME/.ssh"
 
     local pkg
-    for pkg in bat bin claude fish gh-dash ghostty git ideavimrc karabiner lazygit \
-        nvim sesh ssh starship tmux vsvimrc; do
+    for pkg in bat bin claude fish gh-dash ghostty git ideavimrc k9s karabiner lazygit \
+        nushell nvim sesh ssh starship tmux vsvimrc; do
         [ -d "$DOTFILES_DIR/$pkg" ] || continue
         local args=(--dir="$DOTFILES_DIR" --target="$HOME" --ignore='\.DS_Store')
+        # --no-folding: link files, never whole directories, where the target
+        # directory also collects runtime files (history, logs, tool binaries).
+        # The claude package's helper scripts are excluded by its
+        # .stow-local-ignore.
         case "$pkg" in
-            bin | gh-dash | ssh) args+=(--no-folding) ;;
-            # Helper files kept beside the package; not meant for $HOME.
-            claude) args+=(--ignore='patch-claude-syntax\.sh' --ignore='syntax-theme-feature-request\.md') ;;
+            bin | gh-dash | k9s | nushell | ssh) args+=(--no-folding) ;;
         esac
         if stow "${args[@]}" -R "$pkg" 2> /dev/null; then
             ok "$pkg"
@@ -155,6 +157,22 @@ link_dotfiles() {
             fail "stow $pkg (existing file in the way? run: stow -nv -d $DOTFILES_DIR -t ~ $pkg)"
         fi
     done
+
+    # LaunchAgents are copied, not symlinked: launchd is unreliable with
+    # symlinked plists. The ntfy agent needs ~/.config/ntfy/client.yml (holds a
+    # token, so it is restored by hand; see MANUAL_APPS.md).
+    local agent=net.buttcode.ntfy-subscribe
+    if [ -f "$DOTFILES_DIR/launchd/$agent.plist" ]; then
+        mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs/ntfy"
+        cp "$DOTFILES_DIR/launchd/$agent.plist" "$HOME/Library/LaunchAgents/"
+        if [ -f "$HOME/.config/ntfy/client.yml" ]; then
+            launchctl bootout "gui/$(id -u)/$agent" 2> /dev/null || true
+            launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/$agent.plist" \
+                && ok "launchd: $agent loaded" || fail "launchd: $agent"
+        else
+            warn "launchd: $agent installed but not loaded (no ~/.config/ntfy/client.yml yet)"
+        fi
+    fi
 
     # VS Code keeps its settings outside ~/.config, so stow cannot reach them.
     local code_dir="$HOME/Library/Application Support/Code/User" f
