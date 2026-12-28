@@ -110,6 +110,10 @@ end
 if not string match -q -- $PNPM_HOME $PATH
   set -gx PATH "$PNPM_HOME" $PATH
 end
+# pnpm 11+ puts global commands in $PNPM_HOME/bin
+if not string match -q -- "$PNPM_HOME/bin" $PATH
+  set -gx PATH "$PNPM_HOME/bin" $PATH
+end
 # pnpm end
 
 set -gx XDG_CONFIG_HOME $HOME/.config

@@ -343,8 +343,10 @@ setup_tools() {
         fnm use "$NODE_DEFAULT" > /dev/null
         npm install -g "${NPM_GLOBALS[@]}" > /dev/null && ok "node $(node -v) + npm globals" || fail "npm globals"
         if command -v pnpm > /dev/null; then
-            PNPM_HOME="$HOME/Library/pnpm" PATH="$HOME/Library/pnpm:$PATH" \
-                pnpm add -g "${PNPM_GLOBALS[@]}" > /dev/null 2>&1 && ok "pnpm globals" || warn "pnpm globals: run 'pnpm setup' then 'pnpm add -g ${PNPM_GLOBALS[*]}'"
+            # PNPM_HOME/bin is where newer pnpm links global commands; the fish
+            # config puts both on PATH, so `pnpm setup` is not needed.
+            PNPM_HOME="$HOME/Library/pnpm" PATH="$HOME/Library/pnpm/bin:$HOME/Library/pnpm:$PATH" \
+                pnpm add -g "${PNPM_GLOBALS[@]}" > /dev/null 2>&1 && ok "pnpm globals" || warn "pnpm globals: open a new terminal and run 'pnpm add -g ${PNPM_GLOBALS[*]}'"
         fi
     fi
 
