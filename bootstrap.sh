@@ -316,7 +316,9 @@ setup_tools() {
         # fisher + plugins listed in fish_plugins. The plugin files are tracked
         # in the fish package, so once stow has linked them there is nothing to
         # install (and fisher refuses to install over existing files).
-        if [ -L "$HOME/.config/fish/functions/fisher.fish" ]; then
+        # -ef (same file) rather than -L: stow may link the whole functions
+        # directory, in which case the file itself is not a symlink.
+        if [ "$HOME/.config/fish/functions/fisher.fish" -ef "$DOTFILES_DIR/fish/.config/fish/functions/fisher.fish" ]; then
             ok "fisher plugins (linked from dotfiles)"
         elif fish -c 'functions -q fisher; or begin; curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source; end; fisher update' > /dev/null; then
             ok "fisher plugins"
