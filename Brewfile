@@ -127,6 +127,14 @@ brew "k9s"
 brew "talosctl"
 # Flux CD CLI (core "flux" is a different tool: InfluxData's query language)
 brew "fluxcd/tap/flux"
+# ---- Added by hand after the first fresh install (2026-12-28): these were
+# installed outside Homebrew on the old Mac, so dump never saw them.
+# Cross-shell prompt (fish config runs `starship init`)
+brew "starship"
+# Claude Code CLI (replaces the native install in ~/.local/bin)
+cask "claude-code"
+# ZSA keyboard firmware flasher (no longer in the App Store)
+cask "keymapp"
 # Installed on this Mac but stale since Dec 2024; uncomment if still wanted:
 # brew "pulumi"
 # brew "dart-sdk"
@@ -181,7 +189,6 @@ cask "visual-studio-code"
 cask "vlc"
 cask "wispr-flow"
 mas "Bitwarden", id: 1352778147
-mas "keymapp", id: 6472865291
 mas "Kindle", id: 302584613
 mas "Telegram", id: 747648890
 mas "Todoist", id: 585829637

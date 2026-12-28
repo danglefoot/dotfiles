@@ -6,9 +6,11 @@ Anything in the Brewfile is installed by `bootstrap.sh`; this file covers the re
 ## 1. Already in the Brewfile
 
 **Casks:** UnnaturalScrollWheels, PowerShell, BlackHole 2ch, gcloud CLI, fonts
-(Symbols Nerd Font, Atkinson Hyperlegible Mono).
+(Symbols Nerd Font, Atkinson Hyperlegible Mono), Claude Code CLI, keymapp.
 
-**App Store (`mas`):** Bitwarden, keymapp, Kindle, Telegram, Todoist, WhatsApp,
+**Formulae added by hand:** starship (was a standalone install in `/usr/local/bin`).
+
+**App Store (`mas`):** Bitwarden, Kindle, Telegram, Todoist, WhatsApp,
 Windows App, WireGuard, Xcode.
 
 Keynote, Numbers and Pages are kept but deliberately not in the Brewfile: they ship
@@ -81,6 +83,10 @@ None of this is in git, and none of it should go in this (public) repo.
 | Loose files in `~` | `~/secrets/`, `~/pub-cert.pem` | Not inspected; check before wiping |
 | Claude Code | `~/.claude`, `~/.claude.json` | See `migrate/export-claude.sh` |
 
+Do **not** copy `~/.ssh/config` or `~/.local/bin/ntfy-notify.sh` back from a backup: the
+dotfiles link their own copies, and a real file in the way makes `bootstrap.sh link` fail
+for that package.
+
 Re-authenticate rather than copy: `gh auth login`, `az login`, `gcloud auth login`,
 Docker, Tailscale, `claude` (`/login`; the token lives in the Keychain and does not move).
 
@@ -89,8 +95,8 @@ Docker, Tailscale, `claude` (`/login`; the token lives in the Keychain and does 
 **User LaunchAgents** (`~/Library/LaunchAgents`)
 
 - `net.buttcode.ntfy-subscribe` — yours. Runs `ntfy subscribe --from-config`, which calls
-  `~/.local/bin/ntfy-notify.sh` (terminal-notifier). Neither the plist nor the script is
-  in dotfiles yet; needs `ntfy` and `terminal-notifier` (both in the Brewfile).
+  `~/.local/bin/ntfy-notify.sh` (terminal-notifier). Both the plist (`launchd/`) and the script
+  (`bin/`) are in dotfiles; needs `ntfy` and `terminal-notifier` (both in the Brewfile).
 - `com.jetbrains.AppCode.BridgeService`, `com.microsoft.EdgeUpdater.*`,
   `com.valvesoftware.steamclean` — recreated by their apps.
 
@@ -108,5 +114,5 @@ pnpm global: `nx`. `~/.nvm` (v20, v21, v22) is a leftover from before fnm.
 **.NET global tools** — `dotnet-ef` 7.0.9, `easydotnet` 3.4.11,
 `roslyn-language-server` 5.9.0-1.26303.1 (prerelease).
 
-**Other** — bun (`~/.bun`), Claude Code (native install in `~/.local/bin`), fisher plugins
+**Other** — bun (`~/.bun`), Claude Code (native install in `~/.local/bin` on the old Mac; `claude-code` cask from now on), fisher plugins
 (`fzf.fish`), tmux plugins via TPM, Rider plugins (see `rider-plugins.md`).

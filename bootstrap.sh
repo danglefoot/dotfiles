@@ -4,7 +4,8 @@
 # ============================================================================
 #   1. Xcode Command Line Tools
 #   2. Homebrew
-#   3. brew bundle (Brewfile: formulae, casks, App Store apps, VS Code extensions)
+#   3. brew bundle (Brewfile: formulae, casks, App Store apps, VS Code extensions),
+#      then a daily background `brew upgrade` (homebrew/autoupdate)
 #   4. Symlink dotfiles (GNU stow)
 #   5. macOS defaults
 #   6. Toolchains and shell (fish login shell, fisher, TPM, Node, .NET tools)
@@ -31,6 +32,10 @@ CLAUDE_ARCHIVE="${CLAUDE_ARCHIVE:-$HOME/claude-migration.tgz}"
 # Third-party taps the Brewfile installs from. Homebrew refuses to load
 # formulae from a tap until it has been trusted.
 TRUSTED_TAPS=(fluxcd/tap)
+
+# Seconds between unattended `brew upgrade` runs (homebrew/autoupdate).
+# Set to 0 to leave upgrades manual.
+BREW_AUTOUPDATE_INTERVAL=86400
 
 NODE_VERSIONS=(22 24)
 NODE_DEFAULT=22
@@ -108,10 +113,72 @@ run_bundle() {
     fi
 
     # Not fatal: one unavailable cask or App Store app should not stop the rest.
-    if brew bundle --file="$DOTFILES_DIR/Brewfile"; then
+    local log rc
+    log="$(mktemp -t brew-bundle)"
+    brew bundle --file="$DOTFILES_DIR/Brewfile" 2>&1 | tee "$log"
+    rc=${PIPESTATUS[0]}
+
+    # The Brewfile installs Xcode from the App Store part-way through. Until
+    # its licence is accepted, brew and git refuse to run, so everything after
+    # it fails. Accept it and go round once more; the second pass also retries
+    # downloads that timed out.
+    if [ "$rc" -ne 0 ]; then
+        accept_xcode_license
+        echo "  Some entries failed; running brew bundle once more..."
+        brew bundle --file="$DOTFILES_DIR/Brewfile" 2>&1 | tee "$log"
+        rc=${PIPESTATUS[0]}
+    else
+        accept_xcode_license
+    fi
+
+    if [ "$rc" -eq 0 ]; then
         ok "Brewfile installed"
     else
-        fail "brew bundle (some entries failed; re-run: brew bundle --file=$DOTFILES_DIR/Brewfile)"
+        # An app that was already installed by hand cannot always be adopted
+        # by its cask (macOS blocks the ownership change). The app is there
+        # and works, so that is a warning, not a failure.
+        local name real=()
+        while IFS= read -r name; do
+            [ -n "$name" ] || continue
+            if grep -qE "^Error: $name: (Failure while executing; .*/Applications/|It seems the existing|It seems there is already)" "$log"; then
+                warn "$name: already installed, not managed by Homebrew"
+            else
+                real+=("$name")
+            fi
+        done < <(sed -n 's/^Installing \(.*\) has failed!$/\1/p' "$log" | sort -u)
+        if [ ${#real[@]} -gt 0 ]; then
+            fail "brew bundle: ${real[*]} (re-run: $0 bundle)"
+        else
+            ok "Brewfile installed (apart from the warnings above)"
+        fi
+    fi
+    rm -f "$log"
+
+    schedule_brew_upgrades
+}
+
+# Accept the Xcode licence if the full Xcode is installed and it has not been
+# agreed to yet.
+accept_xcode_license() {
+    local xb=/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild
+    [ -x "$xb" ] || return 0
+    "$xb" -license check < /dev/null > /dev/null 2>&1 && return 0
+    echo "  Accepting the Xcode licence (needs sudo)..."
+    sudo "$xb" -license accept && ok "Xcode licence accepted" || fail "Xcode licence (run: sudo xcodebuild -license accept)"
+}
+
+# Run `brew upgrade` in the background on a timer, so nothing depends on
+# remembering to do it.
+schedule_brew_upgrades() {
+    [ "$BREW_AUTOUPDATE_INTERVAL" -gt 0 ] || return 0
+    brew tap homebrew/autoupdate > /dev/null 2>&1 || { warn "brew autoupdate: could not tap homebrew/autoupdate"; return 0; }
+    brew trust homebrew/autoupdate > /dev/null 2>&1 || true
+    if brew autoupdate status 2> /dev/null | grep -qi 'running'; then
+        ok "brew autoupdate already scheduled"
+    elif brew autoupdate start "$BREW_AUTOUPDATE_INTERVAL" --upgrade --cleanup > /dev/null; then
+        ok "brew upgrade scheduled every $((BREW_AUTOUPDATE_INTERVAL / 3600))h"
+    else
+        warn "brew autoupdate: run 'brew autoupdate start $BREW_AUTOUPDATE_INTERVAL --upgrade --cleanup'"
     fi
 }
 
@@ -121,6 +188,7 @@ run_bundle() {
 link_dotfiles() {
     step "Dotfiles"
     command -v stow > /dev/null || { fail "stow not installed (brew bundle step)"; return 1; }
+    accept_xcode_license   # git refuses to run without it once Xcode is installed
 
     # nvim config is a submodule with an SSH URL; fetch over HTTPS so this
     # works before any SSH key exists (the repo is public).
@@ -151,10 +219,15 @@ link_dotfiles() {
         case "$pkg" in
             bin | gh-dash | k9s | nushell | ssh) args+=(--no-folding) ;;
         esac
-        if stow "${args[@]}" -R "$pkg" 2> /dev/null; then
+        local err
+        if err="$(stow "${args[@]}" -R "$pkg" 2>&1 > /dev/null)"; then
             ok "$pkg"
         else
-            fail "stow $pkg (existing file in the way? run: stow -nv -d $DOTFILES_DIR -t ~ $pkg)"
+            # Name the files in the way: usually a real file copied from a
+            # backup where the repo's link should go.
+            local blockers
+            blockers="$(printf '%s\n' "$err" | sed -n 's/.* over existing target \(.*\) since .*/~\/\1/p' | paste -sd' ' -)"
+            fail "stow $pkg: ${blockers:-$err} (the repo has its own copy: remove or move these, then re-run: $0 link)"
         fi
     done
 
@@ -262,8 +335,12 @@ setup_tools() {
         else
             ok "fish is the login shell"
         fi
-        # fisher + plugins listed in fish_plugins
-        if fish -c 'functions -q fisher; or begin; curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source; end; fisher update' > /dev/null; then
+        # fisher + plugins listed in fish_plugins. The plugin files are tracked
+        # in the fish package, so once stow has linked them there is nothing to
+        # install (and fisher refuses to install over existing files).
+        if [ -L "$HOME/.config/fish/functions/fisher.fish" ]; then
+            ok "fisher plugins (linked from dotfiles)"
+        elif fish -c 'functions -q fisher; or begin; curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source; end; fisher update' > /dev/null; then
             ok "fisher plugins"
         else
             fail "fisher plugins"
