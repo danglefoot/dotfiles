@@ -4,8 +4,7 @@
 # ============================================================================
 #   1. Xcode Command Line Tools
 #   2. Homebrew
-#   3. brew bundle (Brewfile: formulae, casks, App Store apps, VS Code extensions),
-#      then a daily background `brew upgrade` (homebrew/autoupdate)
+#   3. brew bundle (Brewfile: formulae, casks, App Store apps, VS Code extensions)
 #   4. Symlink dotfiles (GNU stow)
 #   5. macOS defaults
 #   6. Toolchains and shell (fish login shell, fisher, TPM, Node, .NET tools)
@@ -32,10 +31,6 @@ CLAUDE_ARCHIVE="${CLAUDE_ARCHIVE:-$HOME/claude-migration.tgz}"
 # Third-party taps the Brewfile installs from. Homebrew refuses to load
 # formulae from a tap until it has been trusted.
 TRUSTED_TAPS=(fluxcd/tap)
-
-# Seconds between unattended `brew upgrade` runs (homebrew/autoupdate).
-# Set to 0 to leave upgrades manual.
-BREW_AUTOUPDATE_INTERVAL=86400
 
 NODE_VERSIONS=(22 24)
 NODE_DEFAULT=22
@@ -153,8 +148,6 @@ run_bundle() {
         fi
     fi
     rm -f "$log"
-
-    schedule_brew_upgrades
 }
 
 # Accept the Xcode licence if the full Xcode is installed and it has not been
@@ -165,21 +158,6 @@ accept_xcode_license() {
     "$xb" -license check < /dev/null > /dev/null 2>&1 && return 0
     echo "  Accepting the Xcode licence (needs sudo)..."
     sudo "$xb" -license accept && ok "Xcode licence accepted" || fail "Xcode licence (run: sudo xcodebuild -license accept)"
-}
-
-# Run `brew upgrade` in the background on a timer, so nothing depends on
-# remembering to do it.
-schedule_brew_upgrades() {
-    [ "$BREW_AUTOUPDATE_INTERVAL" -gt 0 ] || return 0
-    brew tap homebrew/autoupdate > /dev/null 2>&1 || { warn "brew autoupdate: could not tap homebrew/autoupdate"; return 0; }
-    brew trust homebrew/autoupdate > /dev/null 2>&1 || true
-    if brew autoupdate status 2> /dev/null | grep -qi 'running'; then
-        ok "brew autoupdate already scheduled"
-    elif brew autoupdate start "$BREW_AUTOUPDATE_INTERVAL" --upgrade --cleanup > /dev/null; then
-        ok "brew upgrade scheduled every $((BREW_AUTOUPDATE_INTERVAL / 3600))h"
-    else
-        warn "brew autoupdate: run 'brew autoupdate start $BREW_AUTOUPDATE_INTERVAL --upgrade --cleanup'"
-    fi
 }
 
 # ----------------------------------------------------------------------------

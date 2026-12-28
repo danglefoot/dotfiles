@@ -5,7 +5,7 @@ Anything in the Brewfile is installed by `bootstrap.sh`; this file covers the re
 
 ## 1. Already in the Brewfile
 
-**Casks:** UnnaturalScrollWheels, PowerShell, BlackHole 2ch, gcloud CLI, fonts
+**Casks:** UnnaturalScrollWheels, Azure CLI, mitmproxy, BlackHole 2ch, gcloud CLI, fonts
 (Symbols Nerd Font, Atkinson Hyperlegible Mono), Claude Code CLI, keymapp.
 
 **Formulae added by hand:** starship (was a standalone install in `/usr/local/bin`).

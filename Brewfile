@@ -11,8 +11,6 @@
 tap "fluxcd/tap"
 # Simple, modern, secure file encryption
 brew "age"
-# Microsoft Azure CLI 2.0
-brew "azure-cli"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Cryptographic recipes and primitives for Python
@@ -63,8 +61,6 @@ brew "lynx"
 brew "mas"
 # Interpreted, interactive, object-oriented programming language
 brew "python@3.12"
-# Intercept, modify, replay, save HTTP/S traffic
-brew "mitmproxy"
 # NCurses Disk Usage
 brew "ncdu"
 # Ambitious Vim-fork focused on extensibility and agility
@@ -105,8 +101,8 @@ brew "swagger-codegen"
 brew "talhelper"
 # Send macOS User Notifications from the command-line
 brew "terminal-notifier"
-# Simplified and community-driven man pages
-brew "tldr"
+# Official tldr client (replaces the removed `tldr` formula)
+brew "tlrc"
 # Terminal multiplexer
 brew "tmux"
 # Internet file retriever
@@ -131,6 +127,8 @@ brew "fluxcd/tap/flux"
 # installed outside Homebrew on the old Mac, so dump never saw them.
 # Cross-shell prompt (fish config runs `starship init`)
 brew "starship"
+# Command-line shell and scripting language (now a core formula, was a cask)
+brew "powershell"
 # Claude Code CLI (replaces the native install in ~/.local/bin)
 cask "claude-code"
 # ZSA keyboard firmware flasher (no longer in the App Store)
@@ -139,6 +137,8 @@ cask "keymapp"
 # brew "pulumi"
 # brew "dart-sdk"
 # brew "dart-sass"
+# Microsoft Azure CLI (moved from formula to cask)
+cask "azure-cli"
 # Virtual Audio Driver
 cask "blackhole-2ch"
 # Monospaced low-vision reading font with distinct letters and numerals
@@ -147,8 +147,8 @@ cask "font-atkinson-hyperlegible-mono"
 cask "font-symbols-only-nerd-font"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
-# Command-line shell and scripting language
-cask "powershell"
+# Intercept, modify, replay, save HTTP/S traffic (moved from formula to cask)
+cask "mitmproxy"
 # Tool to invert scroll direction for physical scroll wheels
 cask "unnaturalscrollwheels"
 # ---- Adopted from hand-installed apps (see MANUAL_APPS.md)
